@@ -37,8 +37,8 @@ Ikuti langkah-langkah berikut setelah melakukan *clone* repositori ini:
 
 ### 1. Clone Repositori & Masuk ke Folder Proyek
 ```bash
-git clone <URL_REPOSITORI_GITHUB_ANDA>
-cd posyandu
+git clone https://github.com/uuuyaahh/sip-posyandu.git
+cd sip-posyandu
 ```
 
 ### 2. Install Dependensi PHP (Laravel)
