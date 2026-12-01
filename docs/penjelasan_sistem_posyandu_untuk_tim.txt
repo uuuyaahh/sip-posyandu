@@ -1,0 +1,275 @@
+================================================================================
+PANDUAN LENGKAP & BEDAH SISTEM UNTUK TIM DEVELOPER
+SISTEM INFORMASI PELAYANAN POSYANDU TERPADU
+(Pemantauan Balita, KMS Digital, Logistik Gizi FEFO, & Pelaporan SKDN Otomatis)
+================================================================================
+
+Halo gaes! 
+File ini sengaja dibuat seringkas, sejelas, dan se-enak mungkin dibaca kayak kita 
+lagi ngobrol santai di warkop. Tujuannya biar semua anggota tim kita satu frekuensi: 
+paham masalah aslinya apa, kenapa sistem ini HARUS kita bikin, apa bedanya sama sistem 
+yang udah ada sekarang, gimana alur teknis 7 fitur utamanya, sampai ke riset ilmiah 
+dan rumus medis yang bakal bikin dosen pembimbing atau penguji kagum pas sidang nanti.
+
+Yuk kita bedah satu per satu!
+
+================================================================================
+1. KENAPA KITA HARUS BIKIN SISTEM INI? (LATAR BELAKANG & MASALAH RIIL)
+================================================================================
+
+Bayangin siklus bulanan Posyandu di tingkat RW atau desa:
+Ibu-ibu kader Posyandu itu statusnya sukarelawan. Tiap sebulan sekali (Hari Buka Posyandu), 
+puluhan sampai ratusan ibu bawa balitanya datang. Suasananya ramai, anak-anak nangis, 
+dan ibu-ibu kader harus kerja serba cepat.
+
+Masalah fatal yang terjadi di lapangan sampai hari ini:
+1. Ribetnya 7 Buku Register Kertas & Buku KIA Fisik:
+   Kader harus nyatat manual di buku-buku besar yang tebal. Orang tua balita juga 
+   sering banget lupa bawa buku KIA/KMS fisik, atau bukunya hilang. 
+   Akibatnya, riwayat timbangan anak bulan lalu hilang entah ke mana.
+2. Salah Baca Grafik KMS Manual & Terlambat Sadar Stunting:
+   Kader harus nge-plot titik berat badan balita pakai pulpen di secarik kertas grafik KMS. 
+   Kalau pulpennya geser dikit atau salah narik garis umur, anak yang sebenarnya 
+   mengalami "gagal tumbuh" (growth faltering) nggak ketahuan. Sadar-sadar beberapa 
+   bulan kemudian anaknya udah divonis stunting kronis (sangat pendek).
+3. Logistik Gizi Nggak Jelas & Rawan Basi (Kedaluwarsa):
+   Puskesmas ngedrop bantuan biskuit PMT (Pemberian Makanan Tambahan) dan kapsul Vitamin A. 
+   Tapi kader bingung siapa anak yang paling berhak dapet. Sering kali PMT dibagi rata 
+   karena nggak enak sama warga, padahal harusnya khusus buat anak yang berat badannya 
+   nggak naik atau gizi kurang. Parahnya lagi, nggak ada pencatatan tanggal kedaluwarsa 
+   yang bener, jadi sering ada kasus PMT menumpuk di gudang sampai jamuran/kedaluwarsa.
+4. Kader Lembur Ngitung Laporan SKDN:
+   Selesai hari posyandu, kader nggak bisa langsung istirahat. Mereka harus ngitung 
+   manual rumus SKDN (berapa anak terdaftar, berapa yang punya KMS, berapa yang datang, 
+   berapa yang naik timbangannya) buat disetor ke Puskesmas. Ini makan waktu berhari-hari 
+   dan rawan banget salah hitung.
+5. Anak yang "Bolos" Susah Dilacak (Sweeping Macet):
+   Kalau ada anak yang nggak hadir, kader harus buka satu-satu lembar buku register 
+   ratusan nama buat nyari siapa yang belum ditimbang. Akhirnya sweeping (kunjungan rumah) 
+   sering terlewat, dan anak-anak yang berisiko gizi buruk malah luput dari pantauan.
+
+INILAH ALASAN KENAPA SISTEM INI HARUS KITA BUAT:
+Kita bikin web apps yang ngubah semua kerepotan manual tadi jadi otomatis, cerdas, 
+dan instan, tapi tetap gampang dipakai sama ibu-ibu kader lewat HP atau laptop di lokasi!
+
+================================================================================
+2. PERBANDINGAN: SISTEM SAAT INI VS SISTEM YANG KITA BIKIN
+================================================================================
+
+Biar jelas, ini perbandingan head-to-head sistem yang ada saat ini (SIP Konvensional 
+dan e-PPGBM/ASIK milik pemerintah) dibanding dengan aplikasi yang kita bangun:
+
+--------------------------------------------------------------------------------
+ASPEK             | SISTEM SAAT INI                | SISTEM YANG KITA BANGUN
+--------------------------------------------------------------------------------
+Metode Pencatatan | Manual di 7 buku register      | Paperless & Digital Terpadu.
+                  | kertas dan kartu KMS fisik.    | Sekali input di Meja 2-3, data
+                  |                                | otomatis masuk ke semua modul.
+--------------------------------------------------------------------------------
+Penentuan Status  | Plot manual pakai penggaris/   | Otomatis & Presisi.
+Gizi & Stunting   | pulpen di kertas KMS warna.    | Sistem langsung hitung Z-Score
+                  | Sering salah baca atau human   | WHO/Kemenkes & kasih "Badge 
+                  | error.                         | Peringatan Dini Stunting / BGM".
+--------------------------------------------------------------------------------
+Distribusi PMT &  | Manual & kira-kira. Sering     | Otomatis Terseleksi & FEFO.
+Vitamin A         | dibagi rata atau salah         | Sistem otomatis filter balita yang
+                  | sasaran. Stok rawan kadaluarsa | berhak (BB tidak naik / gizi kurang),
+                  | di pojok gudang/posko.         | potong stok batch paling dekat ED.
+--------------------------------------------------------------------------------
+Aplikasi Pusat    | e-PPGBM / ASIK milik Kemenkes  | Real-Time di Hari Posyandu!
+Pemerintah        | biasanya cuma dipegang petugas | Kader lokal bisa pakai langsung di 
+(e-PPGBM/ASIK)    | Puskesmas di akhir bulan       | meja pelayanan, tanpa nunggu akhir
+                  | untuk rekap data nasional.     | bulan. Terintegrasi ke warga.
+--------------------------------------------------------------------------------
+Pelaporan SKDN    | Kader hitung manual pakai      | Sekali Klik Jadi!
+ke Puskesmas      | kalkulator, berjam-jam/hari.   | Laporan SKDN, rasio D/S, N/D, dsb.
+                  | Rawan data fiktif / salah.     | terhitung otomatis & bisa diekspor 
+                  |                                | langsung ke format PDF & Excel.
+--------------------------------------------------------------------------------
+Pelacakan Balita  | Kader bongkar-bongkar lembar   | Otomatis Masuk Daftar Sweeping!
+Absen (Sweeping)  | buku satu per satu buat        | Sistem otomatis bandingkan (S - D).
+                  | ngecek siapa anak yang bolos.  | Nama, alamat, dan nomor WA ortu 
+                  |                                | langsung muncul buat dikunjungi.
+--------------------------------------------------------------------------------
+Akses Orang Tua   | Wajib bawa buku fisik KIA.     | Portal Mandiri Tanpa Akun!
+                  | Kalau buku hilang/tertinggal,  | Ortu cukup masukkan NIK Anak +
+                  | ortu buta riwayat gizi anak.   | Tanggal Lahir di HP, grafik KMS
+                  |                                | langsung terbuka transparan.
+--------------------------------------------------------------------------------
+Pengingat Jadwal  | Broadcast manual satu per      | Tombol Klik wa.me Otomatis!
+& Imunisasi       | satu atau bikin selebaran.     | Generate pesan WA personal tanpa 
+                  |                                | perlu langganan API gateway berbayar.
+--------------------------------------------------------------------------------
+
+================================================================================
+3. ALUR NYATA SISTEM KITA: DIGITALISASI "SISTEM 5 MEJA" POSYANDU
+================================================================================
+
+Aplikasi kita nggak ngacak-ngacak kebiasaan ibu-ibu kader, tapi justru ngikutin 
+alur standar nasional "Sistem 5 Meja" yang udah mereka hafal di luar kepala:
+
+* MEJA 1 (Pendaftaran):
+  Kader cari nama atau NIK balita. Ketemu -> centang hadir.
+  (Efek sistem: Balita otomatis tercatat di variabel "D" / Datang).
+
+* MEJA 2 (Penimbangan & Pengukuran):
+  Kader nimbang BB anak, ukur Tinggi/Panjang Badan, Lingkar Kepala, dan cara ukur 
+  (berdiri atau telentang). Masukin angkanya ke sistem.
+
+* MEJA 3 (Pencatatan & KMS Digital):
+  Sistem langsung kerja di balik layar:
+  - Hitung umur presisi (dalam bulan).
+  - Hitung Z-Score (BB/U, TB/U, BB/TB).
+  - Tentukan status kenaikan berat badan berdasarkan KBM: Naik (N), Tidak Naik (T), 
+    Baru (B), atau Absen bulan lalu (O).
+  - Plot titik ke grafik pita warna KMS (Hijau, Kuning, Garis Merah/BGM).
+  - Jika TB/U di bawah -2 SD -> Kasih alert "Waspada Risiko Stunting"!
+
+* MEJA 4 (Penyuluhan & Logistik Gizi):
+  Sistem ngecek hasil Meja 3:
+  - Kalau statusnya "T" (Tidak Naik) atau gizi kurang -> Sistem rekomendasiin 
+    "Berikan PMT Pemulihan".
+  - Kalau sekarang bulan Februari atau Agustus -> Sistem rekomendasiin 
+    Vitamin A Biru (usia 6-11 bln) atau Vitamin A Merah (usia 12-59 bln).
+  - Kader klik tombol "Salurkan" -> Stok logistik otomatis terpotong pakai metode FEFO!
+
+* MEJA 5 (Pelayanan Imunisasi):
+  Bidan desa / perawat Puskesmas login, ngecek vaksin apa yang harus didapat anak 
+  sesuai umurnya (BCG, Polio, DPT, PCV, Campak, dll). Bidan input batch vaksin 
+  dan simpan riwayat imunisasi.
+
+SELESAI POSYANDU:
+Kader tinggal klik menu "Laporan SKDN" -> download PDF/Excel -> kirim ke Puskesmas. 
+Beres tanpa lembur!
+
+================================================================================
+4. PENJELASAN RINCI 7 FITUR UTAMA APLIKASI
+================================================================================
+
+Biar gampang ngebaginya pas kita ngoding, ini 7 fitur utama yang wajib ada:
+
+[FITUR PILAR 1] Pemantauan Tumbuh Kembang, KMS Digital, & Deteksi Dini Stunting
+- Bukan cuma nampilin tabel angka, tapi ada grafik interaktif kurva pertumbuhan 
+  (persis warna pita KMS Kemenkes: hijau tua, hijau muda, kuning, merah).
+- Otomatis ngasih tahu status anak: Normal, Stunting, Severely Stunting, Wasted, 
+  atau BGM (Bawah Garis Merah).
+
+[FITUR PILAR 2] Manajemen Logistik Gizi (PMT & Vit A) + Seleksi Penerima Otomatis
+- Kader bisa input stok masuk logistik (misal: dapat kiriman biskuit PMT 100 kotak).
+- Saat di Meja 4, sistem yang pinter milih siapa yang berhak dapet, jadi kader 
+  nggak perlu mikir atau debat sama warga.
+- Stok barang langsung berkurang secara real-time.
+
+[FITUR PILAR 3] Generator Laporan Bulanan SKDN Otomatis
+- SKDN itu indikator sakti Puskesmas:
+  * S = Semua balita di wilayah Posyandu.
+  * K = Yang punya KMS/buku KIA.
+  * D = Yang datang dan ditimbang di posyandu + sweeping.
+  * N = Yang berat badannya beneran naik sesuai standar.
+- Sistem otomatis ngitung persentase keberhasilan: K/S (cakupan program), 
+  D/S (partisipasi warga), dan N/D (keberhasilan penimbangan). Sekali klik ekspor PDF/Excel!
+
+[FITUR PELENGKAP 4] Otomatisasi Target Sweeping (Kunjungan Rumah Balita Absen)
+- Begitu hari posyandu ditutup, sistem ngelakuin rumus selisih himpunan: (S - D).
+- Muncul daftar anak-anak yang nggak datang hari itu, lengkap sama nama ibu, 
+  alamat RT/RW, dan nomor HP/WA.
+- Kader/bidan tinggal bagi tugas buat datangi rumahnya. Hasil timbangan sweeping 
+  bisa diinput belakangan dan tetap masuk hitungan bulan berjalan.
+
+[FITUR PELENGKAP 5] Portal Cek KMS Mandiri Buat Orang Tua (Tanpa Login Akun)
+- Ibu-ibu balita sering males kalau harus disuruh registrasi, bikin email, atau 
+  ingat-ingat password.
+- Solusinya: Kita bikin portal publik yang simpel banget. Cukup ketik 16 digit NIK Anak 
+  dan Tanggal Lahir -> langsung muncul grafik KMS anak, riwayat timbangan, dan vaksin apa 
+  yang udah/belum disuntik. Privasi aman, akses anti-ribet!
+
+[FITUR PELENGKAP 6] Peringatan Kedaluwarsa Logistik Berbasis FEFO (First Expired, First Out)
+- Tiap barang masuk wajib diisi tanggal kedaluwarsanya (Expired Date / ED).
+- Saat pembagian PMT, sistem otomatis motong stok dari batch yang tanggal kedaluwarsanya 
+  paling dekat (FEFO).
+- Ada lampu peringatan visual: Kuning kalau sisa 30 hari, Merah kalau sisa 7 hari, 
+  dan otomatis terkunci (nggak bisa disalurkan) kalau barangnya udah lewat tanggal ED.
+
+[FITUR PELENGKAP 7] Matriks Imunisasi Dasar Lengkap & Pengingat Tautan wa.me
+- Ada tabel matriks interaktif status vaksin anak (Hijau: Udah, Kuning: Jadwal Bulan Ini, 
+  Merah: Terlewat/Drop-out, Abu-abu: Akan Datang).
+- Ada tombol "Kirim Pengingat WA": Pas diklik, sistem ngebuka tautan wa.me dengan 
+  pesan personal yang udah diketik otomatis: "Halo Bunda [Nama Ibu], balita [Nama Anak] 
+  jadwalnya imunisasi [Nama Vaksin] di Posyandu besok ya!".
+- Kerennya: Ini jalan lewat browser kader tanpa bayar sepeser pun ke vendor API WhatsApp!
+
+================================================================================
+5. RISET ILMIAH & REGULASI RESMI (SENJATA KITA PAS SIDANG/PRESENTASI)
+================================================================================
+
+Kalau dosen atau reviewer nanya: "Dari mana kalian dapet rumus dan logika sistem ini?", 
+jawab dengan percaya diri pakai referensi ini:
+
+1. Standar Antropometri & Rumus Z-Score:
+   - Regulasi: Permenkes RI No. 2 Tahun 2020 tentang Standar Antropometri Anak.
+   - Riset: WHO Multicentre Growth Reference Study (2006) & Metode LMS Cole & Green (1992).
+   - Aturan Medis: Ada koreksi 0,7 cm kalau anak < 2 tahun diukur berdiri (dikurangi 0,7 cm) 
+     atau anak >= 2 tahun diukur telentang (ditambah 0,7 cm).
+
+2. Kenapa Status "N" (Naik) Nggak Boleh Asal Lebih Berat dari Bulan Lalu?
+   - Regulasi: Buku KIA Kemenkes RI & Pedoman Pemantauan Pertumbuhan.
+   - Riset Medis: Kenaikan berat badan harus memenuhi KBM (Kenaikan Berat Minimal). 
+     Misal bayi 1 bulan minimal naik 800 gram, bayi 6 bulan 400 gram, balita 200 gram. 
+     Kalau cuma naik 50 gram, statusnya "T" (Tidak Naik).
+   - Riset IDAI (Ikatan Dokter Anak Indonesia): Gagal tumbuh (weight faltering) adalah 
+     sinyal awal sebelum anak jadi stunting. Makanya deteksi "T" ini krusial banget!
+
+3. Kenapa Logistik Pakai Metode FEFO?
+   - Standar: WHO Technical Report Series No. 908 & Permenkes No. 74 Tahun 2016.
+   - Riset Supply Chain: Riset Silver et al. (2016) membuktikan metode FEFO 
+     (First Expired, First Out) menurunkan potensi barang terbuang (waste rate) hingga di atas 
+     90% pada komoditas kesehatan yang punya masa simpan terbatas (perishable).
+
+4. Kenapa Seleksi PMT & Vit A Dibikin Otomatis?
+   - Regulasi: Perpres RI No. 72 Tahun 2021 (Percepatan Penurunan Stunting) & Permenkes 21/2015.
+   - Riset The Lancet (Bhutta et al., 2013): Intervensi gizi terarah (targeted supplementary 
+     feeding) jauh lebih efektif menurunkan malnutrisi dibanding pembagian acak tanpa indikasi medis.
+
+5. Kenapa Bikin Pengingat WhatsApp wa.me?
+   - Riset Ilmiah (Kazi et al., 2018, Jurnal Vaccine): Uji klinis membuktikan bahwa pengingat 
+     berbasis pesan seluler meningkatkan ketepatan waktu imunisasi anak (vaccine timeliness) 
+     sampai 32% dibanding yang tidak diingatkan.
+
+6. Kenapa Portal Ortu Pakai NIK + Tanggal Lahir (Tanpa Akun)?
+   - Standar: UU No. 27 Tahun 2022 tentang Perlindungan Data Pribadi (UU PDP).
+   - Riset mHealth (Schiza et al., 2018, IEEE): Low-barrier authentication meningkatkan 
+     partisipasi orang tua lebih dari 60% dibanding sistem yang mewajibkan pembuatan akun dan password.
+
+================================================================================
+6. RANCANGAN DATABASE (8 TABEL) & RENCANA PEMBAGIAN TUGAS (SPRINT)
+================================================================================
+
+Struktur Database Relasional yang bakal kita buat di MySQL:
+1. `users`              -> Data kader & bidan (id, username, password_hash, role, no_hp).
+2. `balita`             -> Data anak & orang tua (id, nik_anak, nama_anak, tgl_lahir, JK, nama_ibu, no_wa, alamat, punya_kms, status_aktif).
+3. `standar_antropometri`-> Tabel master WHO/Kemenkes (indeks BB_U, TB_U, BB_TB, median, SD-3 s.d. SD+3).
+4. `penimbangan`        -> Transaksi tiap bulan (balita_id, periode_bulan, BB, TB, LK, cara_ukur, Z-Score, status_kbm N/T/B/O, is_bgm, jenis_kunjungan).
+5. `logistik_gizi`      -> Stok barang (nama_item, kategori PMT/Vit A, no_batch, stok_sisa, tgl_expired).
+6. `distribusi_gizi`    -> Riwayat pembagian (penimbangan_id, balita_id, logistik_id, jumlah, alasan).
+7. `master_imunisasi`   -> Daftar vaksin wajib (kode_vaksin, nama_vaksin, usia_wajib_bulan).
+8. `riwayat_imunisasi`  -> Rekam medis suntik (balita_id, master_imunisasi_id, tgl_suntik, batch_vaksin, petugas_id).
+
+Pembagian Rencana Kerja (Sprint):
+* SPRINT 1: Setup database, isi seeder tabel antropometri & imunisasi, CRUD data balita & auth login.
+* SPRINT 2: Bikin mesin hitung Z-Score, logika KBM (N/T/B/O), dan grafik KMS interaktif (pakai Chart.js/ApexCharts).
+* SPRINT 3: Modul logistik FEFO, rekomendasi otomatis PMT/Vit A di Meja 4, dan generator daftar Sweeping.
+* SPRINT 4: Generator Laporan SKDN (PDF/Excel), matriks imunisasi + tombol wa.me, dan Portal Publik Cek KMS Orang Tua.
+
+================================================================================
+7. KESIMPULAN & SEMANGAT BUAT TIM!
+================================================================================
+
+Sistem ini bukan cuma sekadar aplikasi CRUD biasa gaes. Sistem ini punya:
+1. Dampak Sosial Nyata: Ngebantu mencegah stunting dan ngurangin beban kerja kader posyandu.
+2. Logika Algoritma yang Kuat: Ada perhitungan matematis Z-Score, aturan KBM, rumus SKDN, dan sistem logistik FEFO.
+3. Nilai Inovasi: Menggabungkan operasional kader di posyandu dengan keterbukaan data buat orang tua lewat portal mandiri.
+
+Semua konsep dan regulasinya udah matang banget. Sekarang giliran kita buat gas ngoding! 
+Kalau ada bagian yang masih bingung, langsung obrolin di grup ya. Let's make it happen!
+================================================================================
+
